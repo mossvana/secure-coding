@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}{{ product.title }}{% endblock %}
+{% block content %}
+<h1>{{ product.title }}</h1>
+
+{% if product.status == "blocked" %}
+  <div class="error">신고 누적으로 차단된 상품이다.</div>
+{% endif %}
+
+<div class="box">
+  {% if product.image_path %}
+    <img src="{{ product.image_path }}" alt="상품 사진"
+         style="max-width:100%; border-radius:4px;">
+  {% endif %}
+
+  <p><strong>가격</strong> {{ "{:,}".format(product.price) }}원</p>
+  <p><strong>판매자</strong>
+    <a href="/user/{{ seller.id }}">{{ seller.username }}</a></p>
+  <p class="userText">{{ product.description }}</p>
+  <p class="muted">등록일 {{ product.created_at.strftime("%Y-%m-%d") }}</p>
+</div>
+
+{% if user %}
+  {% if user.id == product.seller_id or user.is_admin %}
+    <form method="post" action="/product/{{ product.id }}/delete"
+          onsubmit="return confirm('삭제하시겠습니까?')">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token(request) }}">
+      <button type="submit">상품 삭제</button>
+    </form>
+  {% else %}
+    <p>
+      <a href="/transfer?receiver={{ seller.username }}&amount={{ product.price }}">판매자에게 송금</a>
+      ·
+      <a href="/report?target_type=product&target_id={{ product.id }}">이 상품 신고하기</a>
+    </p>
+  {% endif %}
+{% endif %}
+{% endblock %}

@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}관리자 - 상품{% endblock %}
+{% block content %}
+<h1>상품 관리</h1>
+<p><a href="/admin/users">사용자</a> · <a href="/admin/products">상품</a> · <a href="/admin/reports">신고</a></p>
+
+{% for p in rows %}
+  <div class="box">
+    <p><a href="/product/{{ p.id }}"><strong>{{ p.title }}</strong></a>
+      {% if p.status == "blocked" %}<span class="muted">(차단됨)</span>{% endif %}
+    </p>
+    <p class="muted">{{ "{:,}".format(p.price) }}원 ·
+      판매자 {{ sellers.get(p.seller_id, "알 수 없음") }}</p>
+
+    <form method="post" action="/admin/products/{{ p.id }}/status">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token(request) }}">
+      <input type="hidden" name="action"
+             value="{{ 'active' if p.status == 'blocked' else 'blocked' }}">
+      <button type="submit">{{ "차단 해제" if p.status == "blocked" else "차단" }}</button>
+    </form>
+  </div>
+{% endfor %}
+{% endblock %}

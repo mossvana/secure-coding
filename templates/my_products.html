@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}내 상품 관리{% endblock %}
+{% block content %}
+<h1>내 상품 관리</h1>
+
+{% if products %}
+  {% for p in products %}
+    <div class="box">
+      <p><a href="/product/{{ p.id }}"><strong>{{ p.title }}</strong></a>
+        {% if p.status == "blocked" %}
+          <span class="muted">(차단됨)</span>
+        {% endif %}
+      </p>
+      <p>{{ "{:,}".format(p.price) }}원</p>
+      <form method="post" action="/product/{{ p.id }}/delete"
+            onsubmit="return confirm('삭제하시겠습니까?')">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token(request) }}">
+        <button type="submit">삭제</button>
+      </form>
+    </div>
+  {% endfor %}
+{% else %}
+  <p class="muted">등록한 상품이 없다. <a href="/product/new">상품 등록하기</a></p>
+{% endif %}
+{% endblock %}

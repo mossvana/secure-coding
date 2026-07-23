@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}송금{% endblock %}
+{% block content %}
+<h1>송금</h1>
+
+<div class="box">
+  <p><strong>현재 잔액</strong> {{ "{:,}".format(user.balance) }}원</p>
+</div>
+
+<form method="post" action="/transfer">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token(request) }}">
+
+  <label>받는 사람 (사용자명)
+    <input type="text" name="receiver_name" required maxlength="20"
+           value="{{ receiver | default('') }}">
+  </label>
+
+  <label>금액 (원)
+    <input type="number" name="amount" required min="1" max="100000000"
+           value="{{ amount | default('') }}">
+  </label>
+
+  <label>메모
+    <input type="text" name="memo" maxlength="200">
+  </label>
+
+  <button type="submit">송금하기</button>
+</form>
+
+<h2>거래 내역</h2>
+{% if history %}
+  {% for t in history %}
+    <div class="box">
+      {% if t.sender_id == user.id %}
+        <p><strong>보냄</strong> → {{ names.get(t.receiver_id, "알 수 없음") }}</p>
+        <p>-{{ "{:,}".format(t.amount) }}원</p>
+      {% else %}
+        <p><strong>받음</strong> ← {{ names.get(t.sender_id, "알 수 없음") }}</p>
+        <p>+{{ "{:,}".format(t.amount) }}원</p>
+      {% endif %}
+      {% if t.memo %}<p class="userText muted">{{ t.memo }}</p>{% endif %}
+      <p class="muted">{{ t.created_at.strftime("%Y-%m-%d %H:%M") }}</p>
+    </div>
+  {% endfor %}
+{% else %}
+  <p class="muted">거래 내역이 없다.</p>
+{% endif %}
+{% endblock %}

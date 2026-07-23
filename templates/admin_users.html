@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}관리자 - 사용자{% endblock %}
+{% block content %}
+<h1>사용자 관리</h1>
+<p><a href="/admin/users">사용자</a> · <a href="/admin/products">상품</a> · <a href="/admin/reports">신고</a></p>
+
+{% for u in rows %}
+  <div class="box">
+    <p><strong>{{ u.username }}</strong>
+      {% if u.is_admin %}<span class="muted">(관리자)</span>{% endif %}
+      {% if u.status == "dormant" %}<span class="muted">(휴면)</span>{% endif %}
+    </p>
+    <p class="muted">잔액 {{ "{:,}".format(u.balance) }}원 · 로그인 실패 {{ u.failed_login }}회</p>
+
+    {% if not u.is_admin %}
+      <form method="post" action="/admin/users/{{ u.id }}/status">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token(request) }}">
+        <input type="hidden" name="action"
+               value="{{ 'active' if u.status == 'dormant' else 'dormant' }}">
+        <button type="submit">{{ "휴면 해제" if u.status == "dormant" else "휴면 전환" }}</button>
+      </form>
+    {% endif %}
+  </div>
+{% endfor %}
+{% endblock %}

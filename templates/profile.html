@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}{{ target.username }} 프로필{% endblock %}
+{% block content %}
+<h1>{{ target.username }}</h1>
+
+<div class="box">
+  <h2 style="margin-top:0">소개글</h2>
+  {% if target.bio %}
+    <!-- Jinja2의 autoescape가 활성화되어 있어 HTML 태그는 문자열로 출력된다 -->
+    <p class="userText">{{ target.bio }}</p>
+  {% else %}
+    <p class="muted">등록된 소개글이 없다.</p>
+  {% endif %}
+  <p class="muted">가입일 {{ target.created_at.strftime("%Y-%m-%d") }}</p>
+</div>
+
+{% if user and user.id != target.id %}
+  <a href="/report?target_type=user&target_id={{ target.id }}">이 사용자 신고하기</a>
+{% endif %}
+{% endblock %}

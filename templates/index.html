@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}상품 목록{% endblock %}
+{% block content %}
+<h1>전체 상품</h1>
+
+<form method="get" action="/" style="display:flex; gap:8px;">
+  <input type="text" name="q" value="{{ q }}" maxlength="50" placeholder="상품명 검색">
+  <button type="submit" style="margin-top:0">검색</button>
+</form>
+
+{% if user %}
+  <p><a href="/product/new">상품 등록하기</a> · <a href="/my/products">내 상품 관리</a></p>
+{% endif %}
+
+{% if products %}
+  <ul>
+    {% for p in products %}
+      <!-- 목록에서는 상품명만 노출하고 상세 정보는 상세 페이지에서 제공한다 -->
+      <li><a href="/product/{{ p.id }}">{{ p.title }}</a></li>
+    {% endfor %}
+  </ul>
+{% else %}
+  <p class="muted">표시할 상품이 없다.</p>
+{% endif %}
+{% endblock %}

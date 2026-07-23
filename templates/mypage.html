@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}마이페이지{% endblock %}
+{% block content %}
+<h1>마이페이지</h1>
+
+<div class="box">
+  <p><strong>사용자명</strong> {{ user.username }}</p>
+  <p><strong>잔액</strong> {{ "{:,}".format(user.balance) }}원</p>
+  <p class="muted">가입일 {{ user.created_at.strftime("%Y-%m-%d") }}</p>
+</div>
+
+<h2>소개글 수정</h2>
+<form method="post" action="/mypage/bio">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token(request) }}">
+  <textarea name="bio" rows="4" maxlength="500">{{ user.bio }}</textarea>
+  <button type="submit">저장</button>
+</form>
+
+<h2>비밀번호 변경</h2>
+<form method="post" action="/mypage/password">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token(request) }}">
+
+  <label>현재 비밀번호
+    <input type="password" name="current_pw" required autocomplete="current-password">
+  </label>
+
+  <label>새 비밀번호
+    <input type="password" name="new_pw" required minlength="8" maxlength="72"
+           autocomplete="new-password">
+  </label>
+
+  <button type="submit">변경</button>
+</form>
+<p class="muted">비밀번호를 변경하면 로그아웃되며 다시 로그인해야 한다.</p>
+{% endblock %}

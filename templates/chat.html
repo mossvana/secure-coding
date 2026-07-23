@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<h1>{{ title }}</h1>
+
+{% if room_id == "global" and partners %}
+  <div class="box">
+    <p><strong>1:1 대화 상대</strong></p>
+    {% for p in partners %}
+      <a href="/chat/dm/{{ p.id }}">{{ p.username }}</a>
+      {% if not loop.last %} · {% endif %}
+    {% endfor %}
+  </div>
+{% else %}
+  <p><a href="/chat">전체 채팅으로</a></p>
+{% endif %}
+
+<div id="log" class="box"
+     style="height:320px; overflow-y:auto; background:#fafafa;">
+  {% for m in history %}
+    <p class="userText">
+      <strong>{{ names.get(m.sender_id, "알 수 없음") }}</strong>
+      {{ m.content }}
+    </p>
+  {% endfor %}
+</div>
+
+<form id="chatForm" style="display:flex; gap:8px;">
+  <input type="text" id="msg" maxlength="500" required
+         placeholder="메시지를 입력하십시오" autocomplete="off">
+  <button type="submit" style="margin-top:0">전송</button>
+</form>
+
+<script>
+const roomId = {{ room_id | tojson }};
+const log = document.getElementById("log");
+const proto = location.protocol === "https:" ? "wss:" : "ws:";
+const ws = new WebSocket(`${proto}//${location.host}/ws/${roomId}`);
+
+function append(sender, content) {
+  const p = document.createElement("p");
+  p.className = "userText";
+  if (sender) {
+    const b = document.createElement("strong");
+    b.textContent = sender + " ";
+    p.appendChild(b);
+  }
+  // textContent를 사용하여 수신한 메시지가 HTML로 해석되지 않도록 한다
+  p.appendChild(document.createTextNode(content));
+  log.appendChild(p);
+  log.scrollTop = log.scrollHeight;
+}
+
+ws.onmessage = (e) => {
+  const d = JSON.parse(e.data);
+  if (d.system) append(null, d.system);
+  else append(d.sender, d.content);
+};
+ws.onclose = (e) => {
+  if (e.code === 4401) append(null, "인증이 필요하다. 다시 로그인하십시오.");
+  else if (e.code === 4403) append(null, "이 대화방에 접근할 수 없다.");
+  else append(null, "연결이 종료되었다.");
+};
+
+document.getElementById("chatForm").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const input = document.getElementById("msg");
+  const v = input.value.trim();
+  if (v && ws.readyState === WebSocket.OPEN) {
+    ws.send(v);
+    input.value = "";
+  }
+});
+
+log.scrollTop = log.scrollHeight;
+</script>
+{% endblock %}

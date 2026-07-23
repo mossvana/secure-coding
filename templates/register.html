@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}회원가입{% endblock %}
+{% block content %}
+<h1>회원가입</h1>
+
+<form method="post" action="/register">
+  <!-- 요청 위조를 방지하기 위해 상태 변경 폼에는 CSRF 토큰을 포함한다 -->
+  <input type="hidden" name="csrf_token" value="{{ csrf_token(request) }}">
+
+  <label>사용자명
+    <input type="text" name="username" required minlength="3" maxlength="20">
+  </label>
+  <p class="muted">3~20자, 영문·숫자·밑줄만 사용 가능하다.</p>
+
+  <label>비밀번호
+    <input type="password" name="password" required minlength="8" maxlength="72">
+  </label>
+  <p class="muted">8자 이상이며 영문과 숫자를 함께 포함해야 한다.</p>
+
+  <button type="submit">가입하기</button>
+</form>
+
+<p class="muted">이미 계정이 있다면 <a href="/login">로그인</a>하십시오.</p>
+{% endblock %}

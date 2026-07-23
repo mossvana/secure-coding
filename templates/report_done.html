@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}신고 완료{% endblock %}
+{% block content %}
+<h1>신고가 접수되었습니다</h1>
+<div class="box">
+  <p class="userText">{{ target_name }}</p>
+  <!-- 누적 신고 수를 노출하면 임계값을 역산할 수 있으므로 표시하지 않는다 -->
+  <p class="muted">접수된 신고는 관리자가 검토한다.</p>
+</div>
+<p><a href="/">메인으로 돌아가기</a></p>
+{% endblock %}

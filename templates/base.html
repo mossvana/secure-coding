@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Tiny Market{% endblock %}</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: system-ui, sans-serif; max-width: 900px;
+           margin: 0 auto; padding: 20px; line-height: 1.6; color: #222; }
+    nav { display: flex; gap: 16px; align-items: center;
+          padding-bottom: 12px; border-bottom: 1px solid #ddd; margin-bottom: 24px; }
+    nav a { text-decoration: none; color: #333; }
+    nav .spacer { flex: 1; }
+    h1 { font-size: 22px; }
+    h2 { font-size: 18px; margin-top: 32px; }
+    form { margin: 16px 0; }
+    label { display: block; margin-top: 12px; font-size: 14px; color: #555; }
+    input[type=text], input[type=password], input[type=number], textarea {
+      width: 100%; padding: 8px; margin-top: 4px;
+      border: 1px solid #ccc; border-radius: 4px; font-family: inherit; }
+    button { margin-top: 16px; padding: 8px 16px; border: 1px solid #444;
+             background: #444; color: #fff; border-radius: 4px; cursor: pointer; }
+    .error { color: #a33; background: #fdeeee; border: 1px solid #e0aaaa;
+             padding: 10px; border-radius: 4px; margin: 12px 0; }
+    .box { border: 1px solid #ddd; border-radius: 6px; padding: 16px; margin: 16px 0; }
+    .muted { color: #777; font-size: 14px; }
+    /* 사용자 입력 텍스트는 원문 그대로 보이되 HTML로 해석되지 않아야 한다 */
+    .userText { white-space: pre-wrap; word-break: break-all; }
+  </style>
+</head>
+<body>
+  <nav>
+    <a href="/"><strong>Tiny Market</strong></a>
+    <div class="spacer"></div>
+    {% if user %}
+       <a href="/chat">채팅</a>
+      <a href="/transfer">송금</a>
+      <a href="/mypage">마이페이지</a>
+      {% if user.is_admin %}<a href="/admin/users">관리자</a>{% endif %}
+      <a href="/logout">로그아웃</a>
+    {% else %}
+      <a href="/login">로그인</a>
+      <a href="/register">회원가입</a>
+    {% endif %}
+  </nav>
+
+  {% if error %}<div class="error">{{ error }}</div>{% endif %}
+
+  {% block content %}{% endblock %}
+</body>
+</html>

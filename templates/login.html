@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}로그인{% endblock %}
+{% block content %}
+<h1>로그인</h1>
+
+<form method="post" action="/login">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token(request) }}">
+
+  <label>사용자명
+    <input type="text" name="username" required autocomplete="username">
+  </label>
+
+  <label>비밀번호
+    <input type="password" name="password" required autocomplete="current-password">
+  </label>
+
+  <button type="submit">로그인</button>
+</form>
+
+<p class="muted">계정이 없다면 <a href="/register">회원가입</a>하십시오.</p>
+{% endblock %}

@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}신고하기{% endblock %}
+{% block content %}
+<h1>신고하기</h1>
+
+<div class="box">
+  <p><strong>신고 대상</strong>
+    {{ "사용자" if target_type == "user" else "상품" }}</p>
+  <p class="userText">{{ target_name }}</p>
+</div>
+
+<form method="post" action="/report">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token(request) }}">
+  <input type="hidden" name="target_type" value="{{ target_type }}">
+  <input type="hidden" name="target_id" value="{{ target_id }}">
+
+  <label>신고 사유
+    <textarea name="reason" rows="5" required
+              minlength="5" maxlength="500"></textarea>
+  </label>
+  <p class="muted">5~500자로 구체적으로 작성해야 한다. 동일 대상은 한 번만 신고할 수 있다.</p>
+
+  <button type="submit">신고 접수</button>
+</form>
+{% endblock %}
